@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Siparişi Tamamla')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h3 class="fw-bold mb-0"><i class="bi bi-credit-card"></i> Teslimat ve Ödeme</h3>
+        <a th:href="@{/cart}" class="btn-back"><i class="bi bi-arrow-left"></i> Sepete Dön</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form th:action="@{/orders/create}" th:object="${checkoutRequest}" method="post" class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Teslimat Adresi *</label>
+                            <textarea th:field="*{shippingAddress}" rows="3" class="form-control" required
+                                      placeholder="Mahalle, Sokak, Bina No, Daire No..."></textarea>
+                            <div class="text-danger small" th:errors="*{shippingAddress}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Şehir *</label>
+                            <input type="text" th:field="*{shippingCity}" class="form-control" required placeholder="Kırklareli">
+                            <div class="text-danger small" th:errors="*{shippingCity}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Ödeme Yöntemi (Factory Method) *</label>
+                            <select th:field="*{paymentMethod}" class="form-select">
+                                <option th:each="pm : ${paymentMethods}"
+                                        th:value="${pm}"
+                                        th:text="${pm.displayName}"></option>
+                            </select>
+                            <div class="text-danger small" th:errors="*{paymentMethod}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Sipariş Notu</label>
+                            <input type="text" th:field="*{customerNote}" class="form-control" placeholder="Kurye için not (isteğe bağlı)">
+                        </div>
+                        <div class="col-12 d-grid mt-3">
+                            <button type="submit" class="btn btn-success btn-lg fw-semibold">
+                                <i class="bi bi-shield-check"></i> Siparişi Onayla ve Oluştur
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Sepet İçeriği</h5>
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item d-flex justify-content-between px-0" th:each="item : ${cart.items}">
+                            <span>
+                                <strong th:text="${item.product.name}">Ürün</strong>
+                                <span class="text-muted small" th:text="' x' + ${item.quantity}">x1</span>
+                            </span>
+                            <span th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</span>
+                        </li>
+                    </ul>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Ara Toplam</span>
+                        <span th:text="${#numbers.formatDecimal(pricing.subtotal, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1 text-success" th:if="${pricing.discountAmount > 0}">
+                        <span>İndirim</span>
+                        <span th:text="'-' + ${#numbers.formatDecimal(pricing.discountAmount, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span>Kargo</span>
+                        <span th:text="${pricing.shippingFee == 0 ? 'Ücretsiz' : #numbers.formatDecimal(pricing.shippingFee, 1, 'POINT', 2, 'COMMA') + ' ₺'}">0</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fs-5 fw-bold">
+                        <span>Ödenecek Tutar</span>
+                        <span class="text-primary"
+                              th:text="${#numbers.formatDecimal(pricing.totalAmount, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</span>
+                    </div>
+                    <div class="small text-muted mt-2">
+                        Uygulanan Fiyat Stratejisi: <strong th:text="${pricing.strategyName}">Strateji</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

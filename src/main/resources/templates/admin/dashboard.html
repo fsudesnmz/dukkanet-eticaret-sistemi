@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Yönetim Paneli')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold mb-0"><i class="bi bi-speedometer2"></i> Yönetici Paneli</h3>
+            <p class="text-muted small mb-0">Katalog, stok, sipariş ve sistem kuralları merkezi yönetimi</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a th:href="@{/admin/products/new}" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Yeni Ürün</a>
+            <a th:href="@{/admin/orders}" class="btn btn-outline-dark btn-sm"><i class="bi bi-receipt"></i> Siparişler</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card bg-white p-3">
+                <div class="text-muted small">Toplam Ürün</div>
+                <div class="fs-2 fw-bold text-primary" th:text="${totalProducts}">0</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-white p-3">
+                <div class="text-muted small">Toplam Kategori</div>
+                <div class="fs-2 fw-bold text-info" th:text="${totalCategories}">0</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-white p-3">
+                <div class="text-muted small">Toplam Sipariş</div>
+                <div class="fs-2 fw-bold text-success" th:text="${totalOrders}">0</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card bg-white p-3">
+                <div class="text-muted small">Onay Bekleyen Sipariş</div>
+                <div class="fs-2 fw-bold text-warning" th:text="${pendingOrders}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-gear-wide-connected"></i> Merkezi Sistem Kuralları (Singleton: SystemRuleManager)</span>
+                    <span class="badge bg-secondary" th:text="'Aktif Gözlemci: ' + ${observerCount}">3</span>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{/admin/rules}" th:object="${ruleForm}" method="post" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Ücretsiz Kargo Eşiği (TL)</label>
+                            <input type="number" step="0.01" th:field="*{freeShippingThreshold}" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Standart Kargo Ücreti (TL)</label>
+                            <input type="number" step="0.01" th:field="*{standardShippingFee}" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">VIP İndirim Oranı</label>
+                            <input type="number" step="0.01" th:field="*{vipDiscountRate}" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Düşük Stok Eşiği</label>
+                            <input type="number" th:field="*{lowStockThreshold}" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Maks. Kalem Adedi</label>
+                            <input type="number" th:field="*{maxQuantityPerItem}" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-sm fw-semibold">
+                                <i class="bi bi-save"></i> Kuralları Güncelle
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-exclamation-triangle text-warning"></i> Düşük Stoklu Ürünler
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>SKU</th>
+                            <th>Ürün Adı</th>
+                            <th>Stok</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(lowStockProducts)}">
+                            <td colspan="4" class="text-center text-muted py-3">Düşük stoklu ürün yok.</td>
+                        </tr>
+                        <tr th:each="p : ${lowStockProducts}">
+                            <td><code th:text="${p.sku}">SKU</code></td>
+                            <td th:text="${p.name}">Ürün</td>
+                            <td>
+                                <span th:class="'badge ' + (${p.stockQuantity == 0} ? 'bg-danger' : 'bg-warning text-dark')"
+                                      th:text="${p.stockQuantity}">0</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/admin/products/{id}/edit(id=${p.id})}" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' | Dükkanet'">Dükkanet</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2" th:href="@{/}">
+            <i class="bi bi-bag-check-fill text-info"></i>
+            <span>Dükkanet</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/}"><i class="bi bi-grid"></i> Ürün Kataloğu</a>
+                </li>
+
+                <li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+                    <a class="nav-link" th:href="@{/orders}"><i class="bi bi-box-seam"></i> Siparişlerim</a>
+                </li>
+
+                <li class="nav-item dropdown" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link dropdown-toggle text-warning fw-semibold" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-shield-lock"></i> Yönetim Paneli
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2"></i> Genel Bakış &amp; Kurallar</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/categories}"><i class="bi bi-tags"></i> Kategori Yönetimi</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/products}"><i class="bi bi-box2"></i> Ürün &amp; Stok Yönetimi</a></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/orders}"><i class="bi bi-receipt"></i> Sipariş Yönetimi</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/admin/logs}"><i class="bi bi-journal-text"></i> Observer Olay Logları</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                <li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+                    <a class="btn btn-outline-light btn-sm position-relative" th:href="@{/cart}">
+                        <i class="bi bi-cart3"></i> Sepetim
+                        <span th:if="${cartItemCount > 0}"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-info text-dark"
+                              th:text="${cartItemCount}">0</span>
+                    </a>
+                </li>
+
+                <li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+                    <a class="btn btn-outline-secondary btn-sm position-relative text-white" th:href="@{/notifications}" title="Bildirimler">
+                        <i class="bi bi-bell"></i>
+                        <span th:if="${unreadNotificationCount > 0}"
+                              class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                              th:text="${unreadNotificationCount}">0</span>
+                    </a>
+                </li>
+
+                <li class="nav-item" sec:authorize="hasRole('CUSTOMER')">
+                    <a class="nav-link" th:href="@{/profile}">
+                        <i class="bi bi-person-circle"></i>
+                        <span th:text="${currentUserFullName}">Profil</span>
+                    </a>
+                </li>
+
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <span class="nav-link text-info">
+                        <i class="bi bi-person-badge"></i>
+                        <span th:text="${currentUserFullName}">Yönetici</span>
+                    </span>
+                </li>
+
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-box-arrow-right"></i> Çıkış
+                        </button>
+                    </form>
+                </li>
+
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a class="btn btn-outline-light btn-sm" th:href="@{/login}"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</a>
+                </li>
+                <li class="nav-item" sec:authorize="isAnonymous()">
+                    <a class="btn btn-info btn-sm fw-semibold" th:href="@{/register}"><i class="bi bi-person-plus"></i> Kayıt Ol</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div th:fragment="alerts" class="container mt-3">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${successMessage}">Başarılı</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${errorMessage}">Hata</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+</div>
+
+<footer th:fragment="footer" class="py-4 mt-5">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+        <div>
+            <strong>Dükkanet</strong> &bull; PRJ-5: E-Ticaret ve Sipariş Yönetim Sistemi &bull;
+            Kırklareli Üniversitesi Yazılım Mühendisliği Bölümü
+        </div>
+        <div class="text-secondary">
+            Java 21 &bull; Spring Boot &bull; MySQL &bull; Singleton, Factory, Observer, State, Strategy, Builder
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</footer>
+
+</body>
+</html>

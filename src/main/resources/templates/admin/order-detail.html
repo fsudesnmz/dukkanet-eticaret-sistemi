@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Yönetici Sipariş Detayı')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <a th:href="@{/admin/orders}" class="btn-back mb-2"><i class="bi bi-arrow-left"></i> Sipariş Listesine Dön</a>
+            <h3 class="fw-bold mb-0" th:text="'Sipariş Yönetimi: ' + ${order.orderNumber}">Sipariş</h3>
+        </div>
+        <span th:class="'badge fs-6 bg-' + ${order.status.badgeClass}" th:text="${order.status.displayName}">Durum</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-bold">Sipariş Kalemleri</div>
+                <div class="table-responsive">
+                    <table class="table mb-0 align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Ürün</th>
+                            <th>Birim Fiyat</th>
+                            <th>Adet</th>
+                            <th class="text-end">Toplam</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${order.items}">
+                            <td th:text="${item.productNameSnapshot}">Ürün</td>
+                            <td th:text="${#numbers.formatDecimal(item.unitPrice, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0</td>
+                            <td th:text="${item.quantity}">1</td>
+                            <td class="text-end fw-semibold"
+                                th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold">Olay Günlüğü (Observer Pattern)</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item small" th:each="log : ${order.eventLogs}">
+                        <span class="badge bg-light text-dark border me-2" th:text="${log.eventType}">EVENT</span>
+                        <span th:text="${log.message}">Mesaj</span>
+                        <div class="text-muted mt-1" style="font-size: 0.75rem;"
+                             th:text="${#temporals.format(log.createdAt, 'dd.MM.yyyy HH:mm:ss')} + ' • ' + ${log.actorUsername}"></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-bold">Durum Geçişi (State Pattern)</div>
+                <div class="card-body">
+                    <p class="small text-muted mb-3">
+                        Mevcut durum (<strong th:text="${order.status.displayName}">Durum</strong>) yalnızca State sınıfının izin verdiği geçerli durumlara geçirilebilir.
+                    </p>
+                    <div th:if="${#lists.isEmpty(allowedNextStatuses)}" class="alert alert-secondary small mb-0">
+                        Bu sipariş terminal durumdadır; başka bir duruma geçirilemez.
+                    </div>
+                    <div class="d-flex flex-wrap gap-2" th:unless="${#lists.isEmpty(allowedNextStatuses)}">
+                        <form th:each="nextStatus : ${allowedNextStatuses}"
+                              th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post">
+                            <input type="hidden" name="targetStatus" th:value="${nextStatus}">
+                            <button type="submit"
+                                    th:class="'btn btn-sm fw-semibold btn-' + (${nextStatus.name() == 'CANCELLED'} ? 'danger' : 'primary')"
+                                    th:text="'-> ' + ${nextStatus.displayName}">Duruma Geç</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body small">
+                    <h6 class="fw-bold mb-2">Müşteri ve Teslimat</h6>
+                    <p class="mb-1"><strong>Müşteri:</strong> <span th:text="${order.customer.fullName}">Ad</span></p>
+                    <p class="mb-1"><strong>E-posta:</strong> <span th:text="${order.customer.email}">mail</span></p>
+                    <p class="mb-1"><strong>Adres:</strong> <span th:text="${order.shippingAddress}">adres</span> (<span th:text="${order.shippingCity}">şehir</span>)</p>
+                    <p class="mb-1"><strong>Ödeme:</strong> <span th:text="${order.paymentMethod.displayName}">kart</span> - <code th:text="${order.paymentReference}">ref</code></p>
+                    <p class="mb-0"><strong>Toplam Tutar:</strong>
+                        <span class="fw-bold text-primary" th:text="${#numbers.formatDecimal(order.totalAmount, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

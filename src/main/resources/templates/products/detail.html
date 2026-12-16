@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${product.name})}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <a th:href="@{/}" class="btn-back"><i class="bi bi-arrow-left"></i> Kataloğa Dön</a>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a th:href="@{/}" class="text-decoration-none">Ürün Kataloğu</a></li>
+                <li class="breadcrumb-item active" th:text="${product.category.name}">Kategori</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-5">
+                    <img th:src="${product.imageUrl}" th:alt="${product.name}" class="img-fluid rounded border w-100">
+                </div>
+                <div class="col-md-7">
+                    <span class="badge bg-primary-subtle text-primary mb-2" th:text="${product.category.name}">Kategori</span>
+                    <span class="badge bg-secondary-subtle text-secondary mb-2" th:text="'SKU: ' + ${product.sku}">SKU</span>
+                    <h2 class="fw-bold mb-2" th:text="${product.name}">Ürün Adı</h2>
+                    <p class="text-muted mb-3" th:text="${product.description}">Açıklama</p>
+
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <span class="display-6 fw-bold text-primary"
+                              th:text="${#numbers.formatDecimal(product.price, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</span>
+                        <span th:if="${product.stockQuantity > 0}" class="badge bg-success fs-6"
+                              th:text="'Stokta: ' + ${product.stockQuantity} + ' adet'">Stokta</span>
+                        <span th:if="${product.stockQuantity == 0}" class="badge bg-danger fs-6">Stok Tükendi</span>
+                    </div>
+
+                    <div sec:authorize="hasRole('CUSTOMER')" th:if="${product.stockQuantity > 0}">
+                        <form th:action="@{/cart/add}" method="post" class="row g-2 align-items-center">
+                            <input type="hidden" name="productId" th:value="${product.id}">
+                            <div class="col-auto">
+                                <label class="form-label small mb-0 me-1">Adet:</label>
+                            </div>
+                            <div class="col-auto">
+                                <input type="number" name="quantity" value="1" min="1" th:max="${product.stockQuantity}" class="form-control" style="width: 90px;">
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-primary fw-semibold">
+                                    <i class="bi bi-cart-plus me-1"></i> Sepete Ekle
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div sec:authorize="isAnonymous()" class="alert alert-light border small mt-3 mb-0">
+                        Sepete eklemek için <a th:href="@{/login}" class="fw-semibold">giriş yapın</a> veya <a th:href="@{/register}" class="fw-semibold">kayıt olun</a>.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Opsiyonel Değerlendirme ve Yorum Alanı -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-chat-square-quote"></i> Müşteri Değerlendirmeleri
+                <span class="badge bg-warning text-dark ms-2" th:if="${!#lists.isEmpty(product.reviews)}"
+                      th:text="${#numbers.formatDecimal(product.averageRating, 1, 1)} + ' / 5'">5.0</span>
+            </h5>
+
+            <form sec:authorize="hasRole('CUSTOMER')" th:action="@{/products/{id}/reviews(id=${product.id})}"
+                  th:object="${reviewRequest}" method="post" class="row g-2 mb-4 pb-3 border-bottom">
+                <div class="col-md-2">
+                    <select th:field="*{rating}" class="form-select">
+                        <option value="5">5 Yıldız</option>
+                        <option value="4">4 Yıldız</option>
+                        <option value="3">3 Yıldız</option>
+                        <option value="2">2 Yıldız</option>
+                        <option value="1">1 Yıldız</option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <input type="text" th:field="*{comment}" class="form-control" placeholder="Ürün hakkındaki görüşlerinizi paylaşın..." required>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-outline-primary">Yorum Gönder</button>
+                </div>
+            </form>
+
+            <div th:if="${#lists.isEmpty(product.reviews)}" class="text-muted small">
+                Bu ürün için henüz değerlendirme yapılmamış.
+            </div>
+            <div th:each="rev : ${product.reviews}" class="border-bottom py-2">
+                <div class="d-flex justify-content-between small">
+                    <strong th:text="${rev.customer.fullName}">Müşteri</strong>
+                    <span class="text-warning fw-bold" th:text="${rev.rating} + ' ★'">5 ★</span>
+                </div>
+                <p class="mb-1 small" th:text="${rev.comment}">Yorum</p>
+                <div class="text-muted" style="font-size: 0.75rem;"
+                     th:text="${#temporals.format(rev.createdAt, 'dd.MM.yyyy HH:mm')}">Tarih</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ürün Formu')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-3">
+                <a th:href="@{/admin/products}" class="btn-back"><i class="bi bi-arrow-left"></i> Ürün Listesine Dön</a>
+            </div>
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold"
+                     th:text="${productForm.id != null ? 'Ürün Düzenle' : 'Yeni Ürün Oluştur'}">Ürün</div>
+                <div class="card-body p-4">
+                    <form th:action="@{/admin/products/save}" th:object="${productForm}" method="post" class="row g-3">
+                        <input type="hidden" th:field="*{id}">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Ürün Adı *</label>
+                            <input type="text" th:field="*{name}" class="form-control" required>
+                            <div class="text-danger small" th:errors="*{name}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">SKU Kodu *</label>
+                            <input type="text" th:field="*{sku}" class="form-control" required placeholder="Örn: ELK-1009">
+                            <div class="text-danger small" th:errors="*{sku}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Kategori *</label>
+                            <select th:field="*{categoryId}" class="form-select" required>
+                                <option value="">Seçiniz...</option>
+                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                            </select>
+                            <div class="text-danger small" th:errors="*{categoryId}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Fiyat (TL) *</label>
+                            <input type="number" step="0.01" min="0.01" th:field="*{price}" class="form-control" required>
+                            <div class="text-danger small" th:errors="*{price}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Stok Miktarı *</label>
+                            <input type="number" min="0" th:field="*{stockQuantity}" class="form-control" required>
+                            <div class="text-danger small" th:errors="*{stockQuantity}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Görsel URL (opsiyonel)</label>
+                            <input type="text" th:field="*{imageUrl}" class="form-control" placeholder="https://... veya /images/urun.jpg">
+                            <div class="form-text">
+                                Harici bir resim bağlantısı (<code>https://...</code>) girebilir veya resmi <code>src/main/resources/static/images/</code> klasörüne koyup <code>/images/dosya.jpg</code> yazabilirsiniz. Boş bırakılırsa otomatik ürün görseli oluşturulur.
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Açıklama</label>
+                            <textarea th:field="*{description}" rows="3" class="form-control"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" th:field="*{active}" id="prodActive">
+                                <label class="form-check-label" for="prodActive">Satışta (Aktif)</label>
+                            </div>
+                        </div>
+                        <div class="col-12 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary fw-semibold">Kaydet</button>
+                            <a th:href="@{/admin/products}" class="btn btn-outline-secondary">İptal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

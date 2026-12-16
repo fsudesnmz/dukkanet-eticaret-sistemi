@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sepetim')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-cart3"></i> Alışveriş Sepetim</h3>
+
+    <div th:if="${#lists.isEmpty(cart.items)}" class="card border-0 shadow-sm text-center py-5">
+        <div class="card-body">
+            <i class="bi bi-cart-x display-4 text-muted"></i>
+            <h5 class="mt-3">Sepetiniz şu anda boş</h5>
+            <p class="text-muted">Ürün kataloğumuzu inceleyip sepetinize ürün ekleyebilirsiniz.</p>
+            <a th:href="@{/}" class="btn btn-primary">Alışverişe Başla</a>
+        </div>
+    </div>
+
+    <div class="row g-4" th:unless="${#lists.isEmpty(cart.items)}">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Ürün</th>
+                            <th>Birim Fiyat</th>
+                            <th style="width: 170px;">Adet</th>
+                            <th>Ara Toplam</th>
+                            <th></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${cart.items}">
+                            <td>
+                                <a th:href="@{/products/{id}(id=${item.product.id})}" class="fw-semibold text-decoration-none"
+                                   th:text="${item.product.name}">Ürün</a>
+                                <div class="small text-muted" th:text="'Mevcut Stok: ' + ${item.product.stockQuantity}">Stok</div>
+                            </td>
+                            <td th:text="${#numbers.formatDecimal(item.product.price, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</td>
+                            <td>
+                                <form th:action="@{/cart/update}" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="productId" th:value="${item.product.id}">
+                                    <input type="number" name="quantity" th:value="${item.quantity}" min="1"
+                                           th:max="${item.product.stockQuantity}" class="form-control form-control-sm">
+                                    <button type="submit" class="btn btn-outline-primary btn-sm" title="Güncelle">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="fw-bold"
+                                th:text="${#numbers.formatDecimal(item.lineTotal, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</td>
+                            <td class="text-end">
+                                <form th:action="@{/cart/remove}" method="post">
+                                    <input type="hidden" name="productId" th:value="${item.product.id}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Çıkar">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Sipariş Özeti</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Ara Toplam</span>
+                        <span th:text="${#numbers.formatDecimal(pricing.subtotal, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 text-success" th:if="${pricing.discountAmount > 0}">
+                        <span>İndirim</span>
+                        <span th:text="'-' + ${#numbers.formatDecimal(pricing.discountAmount, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Kargo Ücreti</span>
+                        <span th:if="${pricing.shippingFee == 0}" class="text-success fw-semibold">Ücretsiz</span>
+                        <span th:unless="${pricing.shippingFee == 0}"
+                              th:text="${#numbers.formatDecimal(pricing.shippingFee, 1, 'POINT', 2, 'COMMA')} + ' ₺'">59,90 ₺</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between fs-5 fw-bold mb-2">
+                        <span>Genel Toplam</span>
+                        <span class="text-primary"
+                              th:text="${#numbers.formatDecimal(pricing.totalAmount, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</span>
+                    </div>
+                    <div class="small text-muted mb-3">
+                        <i class="bi bi-lightning-charge"></i> Strateji: <span th:text="${pricing.strategyName}">Strateji</span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a th:href="@{/checkout}" class="btn btn-primary fw-semibold">
+                            Siparişi Tamamla <i class="bi bi-arrow-right"></i>
+                        </a>
+                        <a th:href="@{/}" class="btn btn-outline-secondary btn-sm">Alışverişe Devam Et</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

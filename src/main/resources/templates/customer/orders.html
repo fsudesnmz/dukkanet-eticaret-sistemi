@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Siparişlerim')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-box-seam"></i> Siparişlerim</h3>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="alert alert-info">
+        Henüz oluşturduğunuz bir sipariş bulunmuyor. <a th:href="@{/}" class="fw-semibold">Ürünlere göz atın</a>.
+    </div>
+
+    <div class="card border-0 shadow-sm" th:unless="${#lists.isEmpty(orders)}">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Sipariş No</th>
+                    <th>Tarih</th>
+                    <th>Ödeme Yöntemi</th>
+                    <th>Toplam Tutar</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="ord : ${orders}">
+                    <td class="fw-bold" th:text="${ord.orderNumber}">KLU-001</td>
+                    <td th:text="${#temporals.format(ord.orderDate, 'dd.MM.yyyy HH:mm')}">Tarih</td>
+                    <td th:text="${ord.paymentMethod.displayName}">Kredi Kartı</td>
+                    <td class="fw-semibold"
+                        th:text="${#numbers.formatDecimal(ord.totalAmount, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</td>
+                    <td>
+                        <span th:class="'badge bg-' + ${ord.status.badgeClass}" th:text="${ord.status.displayName}">Durum</span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/orders/{id}(id=${ord.id})}" class="btn btn-outline-primary btn-sm">Detay &amp; Takip</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

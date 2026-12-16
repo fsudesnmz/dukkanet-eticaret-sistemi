@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sipariş Yönetimi')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <h3 class="fw-bold mb-3"><i class="bi bi-receipt"></i> Sipariş Yönetimi</h3>
+
+    <!-- Builder Pattern ile Çoklu Filtreleme -->
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <form th:action="@{/admin/orders}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Müşteri / Sipariş No</label>
+                    <input type="text" name="customerQuery" th:value="${customerQuery}" class="form-control" placeholder="Ad, kullanıcı veya KLU-...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Sipariş Durumu</label>
+                    <select name="status" class="form-select">
+                        <option value="">Tüm Durumlar</option>
+                        <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.displayName}"
+                                th:selected="${selectedStatus != null and selectedStatus == st}"></option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Başlangıç Tarihi</label>
+                    <input type="date" name="startDate" th:value="${startDate}" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Bitiş Tarihi</label>
+                    <input type="date" name="endDate" th:value="${endDate}" class="form-control">
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <button type="submit" class="btn btn-primary flex-grow-1">Filtrele</button>
+                    <a th:href="@{/admin/orders}" class="btn btn-outline-secondary">Sıfırla</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Sipariş No</th>
+                    <th>Müşteri</th>
+                    <th>Tarih</th>
+                    <th>Tutar</th>
+                    <th>Durum</th>
+                    <th class="text-end">Yönet</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(orders)}">
+                    <td colspan="6" class="text-center text-muted py-4">Filtreye uygun sipariş bulunamadı.</td>
+                </tr>
+                <tr th:each="ord : ${orders}">
+                    <td class="fw-bold" th:text="${ord.orderNumber}">KLU-001</td>
+                    <td>
+                        <div class="fw-semibold" th:text="${ord.customer.fullName}">Ad Soyad</div>
+                        <div class="small text-muted" th:text="${ord.customer.email}">e-posta</div>
+                    </td>
+                    <td th:text="${#temporals.format(ord.orderDate, 'dd.MM.yyyy HH:mm')}">Tarih</td>
+                    <td class="fw-semibold"
+                        th:text="${#numbers.formatDecimal(ord.totalAmount, 1, 'POINT', 2, 'COMMA')} + ' ₺'">0,00 ₺</td>
+                    <td>
+                        <span th:class="'badge bg-' + ${ord.status.badgeClass}" th:text="${ord.status.displayName}">Durum</span>
+                    </td>
+                    <td class="text-end">
+                        <a th:href="@{/admin/orders/{id}(id=${ord.id})}" class="btn btn-outline-primary btn-sm">Detay / Durum Değiştir</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
