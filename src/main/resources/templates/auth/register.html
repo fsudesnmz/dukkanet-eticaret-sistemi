@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Müşteri Kaydı')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="fw-bold mb-1">Yeni Müşteri Kaydı</h4>
+                    <p class="text-muted small mb-4">Alışveriş yapmak ve siparişlerinizi takip etmek için hesap oluşturun.</p>
+
+                    <form th:action="@{/register}" th:object="${registerRequest}" method="post" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Kullanıcı Adı *</label>
+                            <input type="text" th:field="*{username}" class="form-control" required>
+                            <div class="text-danger small" th:errors="*{username}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">E-posta *</label>
+                            <input type="email" th:field="*{email}" class="form-control" required>
+                            <div class="text-danger small" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Ad Soyad *</label>
+                            <input type="text" th:field="*{fullName}" class="form-control" required>
+                            <div class="text-danger small" th:errors="*{fullName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Telefon</label>
+                            <input type="text" th:field="*{phone}" class="form-control" placeholder="05xx xxx xx xx">
+                            <div class="text-danger small" th:errors="*{phone}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Şehir</label>
+                            <input type="text" th:field="*{city}" class="form-control" placeholder="Kırklareli">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold">Varsayılan Teslimat Adresi</label>
+                            <input type="text" th:field="*{defaultAddress}" class="form-control" placeholder="Mahalle, Cadde, Bina/Daire No">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Şifre *</label>
+                            <input type="password" th:field="*{password}" class="form-control" required>
+                            <div class="text-danger small" th:errors="*{password}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Şifre Tekrar *</label>
+                            <input type="password" th:field="*{confirmPassword}" class="form-control" required>
+                            <div class="text-danger small" th:errors="*{confirmPassword}"></div>
+                        </div>
+                        <div class="col-12 d-grid mt-3">
+                            <button type="submit" class="btn btn-primary fw-semibold">Kaydı Tamamla</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
