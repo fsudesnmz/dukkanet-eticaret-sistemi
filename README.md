@@ -103,5 +103,5 @@ Uygulama varsayılan olarak **`http://localhost:8080`** adresinde ayağa kalkar.
 
 | Ad Soyad           | Öğrenci No   | Sorumluluk Alanı                                      | GitHub Profili                                     |
 |--------------------|--------------|-------------------------------------------------------|----------------------------------------------------|
-| *Fatma Sude Sönmez* | *1240505073* | *Backend, Güvenlik & Veritabanı & Arayüz (Thymeleaf)* | [@fsudesnmz](https://github.com/fsunesnmz)         |
+| *Fatma Sude Sönmez* | *1240505073* | *Backend, Güvenlik & Veritabanı & Arayüz (Thymeleaf)* | [@fsudesnmz](https://github.com/fsudesnmz)         |
 | *Selma Çalışkan*   | *5240505030* | *Tasarım Desenleri & İş Kuralları & UML Dokümantasyonu* | [@selmacaliskan](https://github.com/selmacaliskan) |
