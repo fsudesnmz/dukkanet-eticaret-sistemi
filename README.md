@@ -101,8 +101,6 @@ Uygulama varsayılan olarak **`http://localhost:8080`** adresinde ayağa kalkar.
 
 ## 5. Proje Ekibi ve GitHub Bilgileri
 
-> **Not:** Teslim öncesi aşağıdaki yer tutucuları kendi ekip bilgilerinizle güncelleyiniz.
-
 | Ad Soyad           | Öğrenci No   | Sorumluluk Alanı                                      | GitHub Profili                                     |
 |--------------------|--------------|-------------------------------------------------------|----------------------------------------------------|
 | *Fatma Sude Sönmez* | *1240505073* | *Backend, Güvenlik & Veritabanı & Arayüz (Thymeleaf)* | [@fsudesnmz](https://github.com/fsunesnmz)         |
