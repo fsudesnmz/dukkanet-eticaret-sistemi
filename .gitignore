@@ -1,0 +1,27 @@
+# Build & Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse / VS Code
+.classpath
+.project
+.settings/
+.vscode/
+
+# Logs & OS
+*.log
+logs/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment / Local overrides
+.env
+*.local

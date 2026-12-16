@@ -1,0 +1,18 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: prj5-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ecommerce_prj5
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Europe/Istanbul
+    ports:
+      - "3306:3306"
+    volumes:
+      - prj5_mysql_data:/var/lib/mysql
+      - ./src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+volumes:
+  prj5_mysql_data:
